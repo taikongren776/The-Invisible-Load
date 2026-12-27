@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>玻璃里的力线 / THE INVISIBLE LOAD</title>
+<style>
+:root {
+  color-scheme:dark;
+  --paper:#e9eaed;
+  --ink:#08090b;
+  --dim:#9b9ea6;
+  --rule:rgba(223,233,249,.13);
+  --sans:"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --spectrum:linear-gradient(90deg,#ad80fc,#6e81fc 15%,#55caff 32%,#55dcc5 45%,#bee883 59%,#ffda74 72%,#ff925d 86%,#fa6979);
+  --width:min(49.6vw,81svh,1120px);
+  --gutter:clamp(24px,4.4vw,104px);
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--ink);color:var(--paper);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input {font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button {border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;letter-spacing:.06em}
+button, .grip, input, summary {outline-offset:5px}
+:focus-visible {outline:2px solid #a5d9ff}
+[hidden] {display:none!important}
+svg {display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.55}
+figure,h1,h2,p {margin:0}
+.museum {
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:max(620px,100vh);min-height:max(620px,100svh);
+  display:grid;grid-template-rows:auto 1fr auto auto;
+  user-select:none;-webkit-user-select:none;
+}
+header,.identity,.tools,.demo,.quiet,.control-name,.control-head,.switch-row,.foot,.cue {display:flex;align-items:center}
+header {
+  z-index:2;justify-content:space-between;gap:12px;
+  padding:clamp(24px,4.6svh,68px) var(--gutter) 0;
+}
+.identity {gap:17px}
+.mark {width:47px;height:47px;stroke-width:1.35}
+h1 {font-size:23px;letter-spacing:.16em;font-weight:500;line-height:1.3}
+.english {margin-top:6px;font:500 10px/1.2 Arial,sans-serif;color:#adb1ba;letter-spacing:.238em}
+.tools {gap:clamp(10px,1.45vw,28px)}
+.tools button,.quiet {color:#c5c8ce;transition:background .2s,color .2s,border-color .2s}
+.tools button:hover,.quiet:hover {color:#fff}
+.icon {display:grid;place-items:center;width:36px;height:40px;border-radius:10px}
+.icon svg {width:21px;height:21px}
+.demo {height:39px;min-width:94px;padding:0 18px;justify-content:center;gap:10px;
+  background:#ffffff06;border:1px solid #ffffff42;border-radius:24px;font-size:14px}
+.demo svg {width:14px;height:14px;stroke-width:1.6}
+.demo:hover {background:#ffffff10;border-color:#ffffff80}
+.demo:not(.running) .pause-shape,.demo.running .play-shape {display:none}
+.tools::after {content:"";width:1px;height:18px;background:var(--rule);order:1;margin:0 2px 0 9px}
+.tools .icon {order:2}
+
+/* Light pool and countersunk holes in the graphite optical table. */
+.stage {position:relative;min-height:calc(var(--width) * .53334 + 98px)}
+.table,.grain,.perforation {pointer-events:none;position:absolute;inset:-16% 0 -6%}
+.table {
+  background:
+    radial-gradient(ellipse 54% 46% at 50% 52%,#34373b 0%,#23262a 47%,#15171a 75%,transparent 100%),
+    radial-gradient(ellipse 80% 42% at 50% 52%,#171a1f 20%,transparent 100%);
+}
+.grain {
+  opacity:.105;mix-blend-mode:soft-light;
+  background:
+   repeating-linear-gradient(92deg,transparent 0 1px,#fff6 1px 2px,#0008 2px 3px,transparent 3px 5px),
+   repeating-linear-gradient(3deg,#0008 0 1px,#fff5 1px 2px,transparent 2px 5px);
+  mask-image:radial-gradient(ellipse 72% 46%,black 0%,transparent);
+}
+.perforation {
+  --spacing:clamp(27px,calc(var(--width) * .072),82px);
+  background:
+   radial-gradient(circle at 50% 50%,#010205 0 6%,#0a0b0e 7.3%,transparent 9.6%),
+   radial-gradient(circle at 50% 51.6%,#292c31 7%,#595c60 8.3%,transparent 10%);
+  background-size:var(--spacing) var(--spacing);background-position:center 52%;
+  opacity:.68;
+  -webkit-mask-image:radial-gradient(ellipse 61% 41% at 50% 52%,black 20%,#0009 64%,transparent);
+  mask-image:radial-gradient(ellipse 61% 41% at 50% 52%,black 20%,#0009 64%,transparent);
+}
+.well {
+  position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
+  width:calc(var(--width) * .225);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(ellipse at 63% 90%,#292c30,#1a1d21 69%,#101317);
+}
+.rig {
+  /* The base plate is 100 em wide. The jaws and the optics use the same scale. */
+  font-size:calc(var(--width) / 100);width:100em;height:53.33333em;
+  --pull:0em;--radius:8.666667em;--bevel:max(2px,.64em);--round:max(4px,1.14em);
+  position:absolute;left:calc(50% - 50em);top:calc(47% - 26.666667em);isolation:isolate;
+}
+.glass {
+  position:absolute;inset:0 calc(-1 * var(--pull));border-radius:var(--round);
+  box-shadow:0 1px 1px #000a,0 1.5em 2.3em #0008,0 4em 7em #0009;
+}
+.glass::before {
+  content:"";position:absolute;
+  bottom:-.5em;height:2em;left:0;right:0;border-radius:0 0 var(--round) var(--round);
+  background:
+    linear-gradient(108deg,#657584,#2e3c43 2%,#0a1014 7%,#223139 14%,#617282 15%,#1b272f 19%,#0a0f12 42%,#1e2731 62%,#15181d 75%,#3e515e 85%,#768995 87%,#13202a 89%,#3c4651 97%,#657888);
+  box-shadow:inset 0 -.17em .14em #05090d,0 .3em .5em #0005;
+}
+#optics,.surface,.facet,.facet::before,.facet::after {
+  position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+}
+#optics {width:100%;height:100%;display:block}
+.surface {
+  /* Reflections on a separate face leave the light calculation untouched. */
+  background:
+    linear-gradient(121deg,#badfff22,#c5e0fc0f 16%,#c5e0fc09 19%,transparent 19.2% 20%,#d6eaff08 20.4%,transparent 26% 68%,#c1dcff04 81%,transparent 81.1% 90%,#bbdaff0b),
+    radial-gradient(ellipse 95% 56% at 45% 0%,#abccef0d,transparent 76%),
+    radial-gradient(ellipse 56% 19% at 85% 105%,#bdd8ec13,transparent),
+    linear-gradient(173deg,transparent 55%,#92bcdf09);
+  box-shadow:inset 0 0 3em #9fbede0d,inset 0 -.5em 1.2em #b5d8ff09;
+  -webkit-mask:radial-gradient(circle at center,transparent var(--radius),#000 calc(var(--radius) + 1px));
+  mask:radial-gradient(circle at center,transparent var(--radius),#000 calc(var(--radius) + 1px));
+}
+.solid .surface {display:none}
+.facet,.bore {
+  --gleam:conic-gradient(from 0deg,#4b5963,#a1b2c0 9%,#f6ffff 11%,#819099 14%,#26323c 24%,#8d9da9 34%,#eefaff 37%,#62727f 44%,#34414b 53%,#c1cedb 60%,#f6ffff 64%,#485761 69%,#202a33 76%,#5e6c76 83%,#e6f6ff 88%,#8697a3 91%,#4b5963);
+  padding:var(--bevel);
+  background:var(--gleam);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+}
+.facet {
+  background:
+    linear-gradient(105deg,#effcffb0,transparent 6%,#e2f8ff55 15%,transparent 33% 61%,#fff5 79%,transparent 92%,#c2e3ff40),
+    linear-gradient(165deg,#a6c6d9,#5f7482 13%,#171e26 23%,#63737b 43%,#29303a 65%,#748c96 86%,#c3d7e2);
+  box-shadow:inset 0 1px 0 #edfbff6b,inset 0 -1px 0 #c8ecff59,inset 1px 0 #d8ecff66,inset -1px 0 #edfbff85;
+}
+.facet::before,.facet::after {content:""}
+.facet::before {
+  inset:max(.18em,1px);background:
+    linear-gradient(98deg,#565e63,#101519 15%,#2a383e 17%,#090e12 30%,#20292f 77%,#475961 87%,#0f1216 94%);
+  border-radius:calc(var(--round) * .8);
+}
+.facet::after {
+  inset:calc(var(--bevel) - max(1px,.17em));
+  border-radius:calc(var(--round) * .6);
+  background:linear-gradient(106deg,#94aaba,#e8f9ff 9%,#70818a 17%,#f0fdff 21%,#4c5961 31%,#202730 56%,#7d8b92 73%,#c9d9df 84%,#67747c 94%,#afc1ce);
+}
+.gleam {position:absolute;left:.68em;right:.68em;top:0;bottom:0;pointer-events:none}
+.gleam::before,.gleam::after {
+  content:"";position:absolute;left:0;right:0;height:max(.18em,1px);
+  background:linear-gradient(90deg,#e1f5ffcf,transparent 3%,#cbf2ff88 9%,#ffffff 14%,#d1f2ffcb 18%,transparent 28% 68%,#99ccdd6b 72%,transparent 85%,#e4f8ffaf 98%,#fff);
+  filter:drop-shadow(0 0 .36em #c1e9ff9c)
+}
+.gleam::before {top:0}
+.gleam::after {bottom:0;transform:scaleX(-1)}
+.bore,.bore-shade {
+  pointer-events:none;position:absolute;border-radius:50%;top:50%;left:50%;
+  width:calc(2 * var(--radius));height:calc(2 * var(--radius));transform:translate(-50%,-50%);
+}
+.bore {
+  width:calc(2 * var(--radius) + var(--bevel));height:calc(2 * var(--radius) + var(--bevel));
+  box-shadow:inset 0 .08em #e1eff7;
+}
+.bore::before,.bore::after {
+  content:"";border-radius:50%;position:absolute;
+  inset:max(.14em,.65px);
+  background:conic-gradient(#091018,#798b94 11%,#090f14 15% 31%,#687b83 38%,#25323b 42%,#090f15 51%,#465863 58%,#060b0f 66%,#2a3238 78%,#82939b 86%,#131820 90%,#091018)
+}
+.bore::after {inset:calc(var(--bevel) - max(1px,.17em));background:var(--gleam);transform:rotate(19deg)}
+.bore-shade {box-shadow:inset 0 .6em .36em #11161c,inset 0 .79em .04em #8c9aa285,inset 0 1.4em 1.8em #0007}
+.solid .bore,.solid .bore-shade {display:none}
+
+/* Machined parts. Both ends use the same mirrored assembly. */
+.grip {
+  position:absolute;right:calc(100% - 1.9em + var(--pull));top:calc(50% - 20.5em);
+  width:16.6em;height:41em;cursor:ew-resize;touch-action:none;outline-offset:1em;
+  border-radius:1.2em;
+}
+.grip.right {left:calc(100% - 1.9em + var(--pull));right:auto;transform:scaleX(-1)}
+.grip * {position:absolute;display:block;pointer-events:none}
+.grip::before {
+  position:absolute;content:"";inset:0 -1.3em 0 -12em;pointer-events:auto;
+}
+.arm {
+  top:50%;right:9em;height:20em;width:max(60em,55vw);transform:translateY(-50%);
+  filter:drop-shadow(0 2.3em 1.2em #000b);
+}
+.piston {
+  top:29%;height:42%;width:24em;right:1.2em;
+  background:
+   repeating-linear-gradient(90deg,#fff0 0 .18em,#fff1 .21em,#1111 .24em),
+   linear-gradient(90deg,#030405 0%,transparent 26%,#a1b3c117 50%,transparent 78%,#050708 98%),
+   linear-gradient(#363b40,#84898e 5%,#babdc0 15%,#f4f5f5 26%,#cdd1d4 33%,#798086 47%,#464a50 55%,#212328 72%,#42474c 87%,#92989e 96%,#373c42 100%);
+  box-shadow:0 1px #000;
+}
+.barrel {
+  top:3%;height:94%;right:calc(20.5em - var(--pull));left:0;
+  background:
+    linear-gradient(90deg,#050607 5%,transparent 92%,#050609 100%),
+    linear-gradient(180deg,#080a0d,#25282b 4%,#414448 17%,#292c30 38%,#16171a 56%,#07080a 88%,#181a1e 95%,#050607);
+  border-radius:0 1em 1em 0;
+  box-shadow:inset 0 .22em .2em #9399a145,inset 0 -.24em .2em #060708;
+}
+.collar {
+  right:calc(18.6em - var(--pull));width:5.4em;height:100%;border-radius:.9em;
+  background:
+   linear-gradient(90deg,#090a0b 0,#ffffff42 5%,#0001 10% 77%,#e0ecff1a 90%,#111417 100%),
+   linear-gradient(#15181b,#464a51 8%,#757a80 21%,#43474c 38%,#14151a 71%,#090a0d 88%,#25282b 96%,#0b0d10);
+  box-shadow:.2em 0 .3em #0009,-.3em 0 #090b0e,inset 0 .2em .18em #b1bfcc40;
+}
+.collar::before,.coupler::before,.back::before,.screw::before,.screw::after,.jaw::before,.jaw::after,.reeds::before,.reeds::after {
+  content:"";position:absolute;
+}
+.collar::before {
+  right:100%;height:94%;top:3%;width:6em;margin-right:.72em;
+  background:
+   repeating-linear-gradient(90deg,#fff1 0 .12em,#0005 .15em .31em,#31343a18 .36em .48em);
+  box-shadow:inset .28em 0 .2em #0008,.15em 0 .12em #000;
+}
+.seal,.coupler {
+  background:
+   linear-gradient(90deg,#0009,#fff1 14%,transparent 65%,#0008),
+   linear-gradient(#191d22,#595d62 12%,#888f94 22%,#3d4146 41%,#0b0c0f 78%,#303439 95%,#16171a);
+  top:18%;height:64%;right:calc(16.9em - var(--pull));width:2.6em;border-radius:.45em;
+  box-shadow:inset -.25em 0 .15em #000b,.15em 0 .08em #000;
+}
+.coupler {right:4.2em;height:71%;top:14.5%;width:3.7em;border-radius:.6em}
+.coupler::before {left:17%;height:100%;width:14%;background:#020306b0;border-right:1px solid #ffffff20}
+.back {
+  width:8.6em;right:6.4em;top:13%;height:74%;
+  background:
+   linear-gradient(90deg,#42474c,#999da0 6%,#54585e 11%,#373b3f 34%,#15181c 66%),
+   #282b31;
+  border-radius:1.2em;
+  box-shadow:0 1.8em 2em #0009,inset 0 .28em .17em #e7ecef7d,inset 0 -.36em .28em #07080a;
+}
+.back::before {
+  inset:.85em 0 .85em .74em;border-radius:.5em;
+  background:linear-gradient(90deg,transparent 32%,#000b 68%),linear-gradient(#52575b,#393d42 70%,#272b30);
+}
+.pad {
+  width:9.5em;right:-.7em;top:.84em;bottom:.84em;
+  background:linear-gradient(90deg,#020304 85%,#15171b 94%,#33373c 97%,#0a0b0c);
+  border-radius:.55em;box-shadow:.45em .28em .68em #000a, .08em 0 #e3f5ff38;
+}
+.jaw {
+  --metal:linear-gradient(155deg,#e1e2e2 0%,#c6c8c9 16%,#a1a4a8 45%,#b9bbbe 79%,#888c90 100%);
+  right:0;top:0;width:10.9em;height:100%;
+  border-radius:1.1em;
+  background:linear-gradient(90deg,#505358,#a2a5aa 3%,#eee 7%,#818689 23%,#bbbfc5 83%,#e9edf2 94%,#54585b);
+  box-shadow:0 .25em .2em #08090ab3,0 1.15em 1.45em #0007,-.45em .36em .6em #0006,inset 0 .22em .14em #ffffffcc,inset 0 -.4em .12em #515458;
+}
+.jaw::before {
+  inset:.51em .55em .64em .55em;border-radius:.6em;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 .12em,#fff2 .14em,#1111 .18em,transparent .23em),
+    linear-gradient(90deg,#fff1,transparent 40%,#fff1 75%,#0001),var(--metal);
+  box-shadow:0 0 .16em #45484b88,inset 0 .15em .18em #fffc,inset 0 -.16em .14em #ffffff50;
+}
+.jaw::after {
+  inset:0;border-radius:inherit;opacity:0;transition:opacity .16s;
+  background:linear-gradient(125deg,#ffffff45,#fff1 65%,#fff2);
+  box-shadow:0 0 3em #e7f3ff1c;
+}
+.grip:hover .jaw::after,.grip.active .jaw::after {opacity:1}
+.screw {
+  width:4.75em;height:4.75em;border-radius:50%;left:50%;transform:translateX(-50%);top:3em;
+  background:linear-gradient(165deg,#272a2e 4%,#71777d 31%,#d1d3d5 64%,#fafafa 77%,#7f858a);
+  box-shadow:0 .1em .14em #fff8,0 -.08em .24em #0004;
+}
+.screw.bottom {top:auto;bottom:3em}
+.screw::before {
+  inset:.45em;border-radius:50%;
+  background:conic-gradient(from 28deg,#888e94,#d5dadf 11%,#777e85 24%,#666b6e 34%,#b6babe 49%,#e3e8e9 56%,#94999d 68%,#666b70 81%,#888e94);
+  box-shadow:0 0 0 .2em #282b2e,0 -.14em .15em .24em #17191b,inset 0 0 0 .12em #ffffff5c;
+}
+.screw::after {
+  inset:1.26em;clip-path:polygon(25% 6.7%,75% 6.7%,100% 50%,75% 93.3%,25% 93.3%,0 50%);
+  background:linear-gradient(135deg,#000 26%,#16191d 65%,#45484b 66%);
+  transform:rotate(10deg);
+}
+.bottom::after {transform:rotate(-13deg)}
+.reeds {inset:0}
+.reeds::before,.reeds::after {
+  left:26%;right:26%;height:4.54em;
+  background:repeating-linear-gradient(#4c4e51 0 .16em,#666b6d .19em .29em,#ebeef1 .32em .44em,transparent .47em 1.05em);
+}
+.reeds::before {top:11em}
+.reeds::after {bottom:11em}
+.jaw svg {width:4.75em;height:4.75em;top:50%;left:50%;transform:translate(-50%,-50%);color:#383b40;filter:drop-shadow(0 .14em 0 #ffffff9c)}
+.cue {
+  position:absolute;left:50%;top:calc(100% + clamp(26px,4.8svh,70px));transform:translate(-50%,-50%);
+  gap:17px;white-space:nowrap;font-size:13px;letter-spacing:.19em;color:#a5a9b1;transition:opacity .3s;
+}
+.cue span {padding-left:.19em}
+.cue svg {width:38px;height:12px;color:#868b94;stroke-width:1.2}
+.cue svg:last-child {transform:scaleX(-1)}
+.started .cue {opacity:0}
+
+/* Optical controls. */
+.console {
+  width:min(83.5%,1260px);margin:0 auto;
+  display:grid;grid-template-columns:1.2fr 1fr 1fr minmax(213px,1fr);
+  align-items:center;gap:clamp(27px,4.2vw,74px);
+  padding:clamp(18px,3.7svh,60px) 0 clamp(24px,4.8svh,76px);
+}
+.control {min-width:0;display:block}
+.control-head {justify-content:space-between;line-height:24px;gap:4px}
+.control-name {gap:11px;font-size:15px;letter-spacing:.07em;white-space:nowrap}
+.control-name svg {width:23px;height:23px;color:#dde0e4}
+.control-name .symbol {font:italic 17px Georgia,serif;color:#b0b4be;margin-left:-4px}
+.axis {overflow:visible}
+.axis .ring {stroke:#7c8088;stroke-width:1.2}
+.axis .line {transform-origin:50% 50%;stroke:#f5f7fb;stroke-width:1.8}
+.value {font:16px/24px var(--mono);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.rail {display:block;position:relative;height:43px;margin-top:8px;--thumb:16px}
+.rail::before,.rail::after {content:"";position:absolute;pointer-events:none}
+.rail::before {
+  height:3px;border-radius:2px;top:calc(50% - 1.5px);left:calc(var(--thumb) / 2 - 2px);right:calc(var(--thumb) / 2 - 2px);
+  background:linear-gradient(90deg,#dde0e5 var(--v),#44474d var(--v));
+}
+.force .rail::before {background:var(--spectrum)}
+.rail::after {
+  left:calc(var(--thumb) / 2);right:calc(var(--thumb) / 2 - 1px);bottom:2px;height:7px;
+  background:
+    linear-gradient(90deg,#83878f 1px,transparent 1px) left top / calc((100% - 1px) / 3) 7px repeat-x,
+    linear-gradient(90deg,#42454c 1px,transparent 1px) left top / calc((100% - 1px) / 15) 4px repeat-x;
+}
+.angle .rail::after {
+  background:
+    linear-gradient(90deg,#83878f 1px,transparent 1px) left top / calc((100% - 1px) / 4) 7px repeat-x,
+    linear-gradient(90deg,#42454c 1px,transparent 1px) left top / calc((100% - 1px) / 16) 4px repeat-x;
+}
+input[type=range] {
+  appearance:none;-webkit-appearance:none;position:relative;z-index:1;
+  display:block;width:100%;height:100%;margin:0;cursor:pointer;background:transparent;
+  padding:0;touch-action:pan-y;--knob:linear-gradient(145deg,white 25%,#e6e7ea);
+  --depth:0 0 0 1px #06070a44,0 1px 5px #000a;
+}
+input::-webkit-slider-runnable-track {background:transparent}
+input::-moz-range-track {background:transparent}
+input::-webkit-slider-thumb {
+  -webkit-appearance:none;width:var(--thumb);height:var(--thumb);border:0;
+  border-radius:50%;background:var(--knob);box-shadow:var(--depth);
+}
+input::-moz-range-thumb {
+  width:var(--thumb);height:var(--thumb);border:0;
+  border-radius:50%;background:var(--knob);box-shadow:var(--depth);
+}
+input:hover,input:active {--depth:0 0 0 5px #ffffff20,0 1px 4px #000a}
+.actions {display:grid;gap:9px;position:relative}
+.actions::before {
+  content:"";position:absolute;top:1px;bottom:5px;left:calc(clamp(27px,4.2vw,74px) * -.5);
+  width:1px;background:var(--rule)
+}
+.presets {display:flex;background:#131518;border:1px solid #303238;border-radius:9px;padding:3px;gap:3px}
+.preset {flex:1;height:33px;display:flex;justify-content:center;align-items:center;gap:8px;color:#afb2bb;border-radius:6px;font-size:13px}
+.preset svg,.quiet svg {width:17px;height:17px}
+.preset[aria-pressed=true] {background:#3a3c42;color:white;box-shadow:inset 0 1px #ffffff18,0 1px 3px #0005}
+.preset:hover {color:white}
+.switch-row {justify-content:space-between;gap:12px;font-size:13px}
+.quiet {min-height:32px;gap:9px;white-space:nowrap}
+.toggle {position:relative;width:32px;height:18px;border-radius:15px;background:#303238;box-shadow:inset 0 0 0 1px #ffffff13;transition:background .2s}
+.toggle::after {content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;background:#bfc1c7;border-radius:50%;transition:transform .2s}
+[aria-checked=true] .toggle {background:#e6e9ed}
+[aria-checked=true] .toggle::after {transform:translateX(14px);background:#111317}
+.foot {
+  border-top:1px solid var(--rule);justify-content:center;gap:23px;
+  font:13px/1.4 var(--mono);color:#969ba6;letter-spacing:.035em;white-space:nowrap;
+  padding:clamp(16px,2.6svh,42px) 0 max(clamp(18px,3svh,44px),env(safe-area-inset-bottom));
+  margin:0 var(--gutter);
+}
+.foot i {width:2px;height:2px;border-radius:50%;background:#727782}
+.foot b {font-weight:400;color:#bdc1cc}
+#mode {font:12px var(--sans);letter-spacing:.15em}
+dialog {
+  margin:auto;width:min(490px,91vw);max-height:84svh;background:#121418;color:var(--paper);
+  border:1px solid #36393f;border-radius:18px;padding:30px;box-shadow:0 18px 85px #000c;
+}
+dialog::backdrop {background:#030508cf;backdrop-filter:blur(7px)}
+dialog h2 {font-size:20px;font-weight:500;letter-spacing:.08em;margin:3px 0 20px}
+dialog p {font-size:14px;line-height:1.9;color:#c6c9d0;margin-top:14px}
+.close {position:absolute;top:24px;right:24px}
+dialog details {margin-top:22px;border-top:1px solid var(--rule);padding-top:16px;font-size:13px;color:#b7bdc8}
+summary {cursor:pointer;letter-spacing:.03em}
+#report {padding:0;list-style:none;line-height:2}
+.shortcuts {font-size:12px;color:#969ba6}
+@media(max-width:1050px) {
+  .console {width:90%;gap:3vw;grid-template-columns:1.12fr 1fr 1fr 187px}
+  .actions::before {left:-1.5vw}
+  .control-name {font-size:14px;gap:7px}
+  .control-name svg {width:21px;height:21px}
+  .value {font-size:14px}
+}
+@media(min-width:811px) and (max-height:665px) and (min-height:551px) {
+  .museum {min-height:100svh}
+  header {padding-top:17px}
+  .console {padding:12px 0 18px}
+  .foot {padding:12px 0}
+  .stage {min-height:calc(var(--width) * .53334 + 82px)}
+  .cue {top:calc(100% + 26px)}
+}
+@media(max-width:810px) and (min-height:551px), (max-aspect-ratio:1/1) {
+  :root {--width:min(65vw,50svh);--gutter:6.3vw}
+  .museum {min-height:max(660px,100svh)}
+  .console {width:min(86%,570px);grid-template-columns:1fr 1fr;gap:22px 7vw;padding:16px 0 clamp(18px,4svh,48px)}
+  .force,.actions {grid-column:1/-1}
+  .actions {display:flex;gap:5vw;justify-content:space-between;align-items:center}
+  .actions::before {display:none}
+  .presets {flex:1}
+  .switch-row {gap:5vw}
+  .rail {margin-top:4px;height:44px;--thumb:18px}
+  .foot {gap:16px}
+  .stage {min-height:calc(var(--width) * .53334 + 115px)}
+  .rig {top:calc(46% - 26.666667em)}
+  .well {top:46%}
+  .cue {font-size:12px}
+  .grip::before {inset:-4em -3em -4em -14em}
+  .table {background:radial-gradient(ellipse 85% 45% at 50% 52%,#303237,#191b1f 62%,transparent)}
+  .perforation {mask-image:radial-gradient(ellipse 97% 42% at 50% 52%,#000 18%,transparent);opacity:.59}
+}
+@media(max-width:600px) {
+  :root {--width:67vw}
+  header {padding-top:max(22px,env(safe-area-inset-top))}
+  .identity {gap:10px}
+  h1 {font-size:17px;letter-spacing:.1em}
+  .mark {width:33px;height:33px}
+  .english {font-size:7.5px;letter-spacing:.193em;margin-top:4px}
+  .tools {gap:5px}
+  .icon {width:32px}
+  .tools::after {display:none}
+  .demo {min-width:72px;height:35px;padding:0 12px;gap:7px;font-size:13px;margin-right:3px}
+  .demo svg {width:12px;height:12px}
+  .icon svg {width:19px;height:19px}
+  .console {width:87.4%;gap:clamp(12px,2.6svh,27px) 8vw}
+  .actions {display:grid;grid-template-columns:1fr;gap:9px}
+  .presets {padding:3px}
+  .preset {height:35px}
+  .switch-row {justify-content:space-between}
+  .quiet {min-height:40px}
+  .foot {gap:11px;font-size:11px;padding:19px 0 max(20px,env(safe-area-inset-bottom))}
+  #mode {font-size:11px;letter-spacing:.07em}
+  .cue {gap:10px;font-size:12px;top:calc(100% + 36px)}
+  .cue svg {width:28px}
+  .control-name {letter-spacing:.02em}
+  .shortcuts {display:none}
+  dialog {padding:24px}
+}
+@media(max-width:370px) {
+  :root {--gutter:4vw}
+  .mark {display:none}
+  .control-name {font-size:13px;gap:5px}
+  .control-name .symbol {margin-left:0}
+  .console {width:91%;column-gap:5.5vw}
+  .foot {gap:7px}
+}
+@media(max-width:600px) and (max-height:740px) {
+  .museum {min-height:100svh}
+  .stage {min-height:calc(var(--width) * .53334 + 84px)}
+  .console {gap:11px 6vw;padding:10px 0 14px}
+  .actions {gap:6px}
+  .foot {padding:14px 0 max(15px,env(safe-area-inset-bottom))}
+  .cue {top:calc(100% + 26px)}
+}
+@media(max-width:600px) and (max-height:620px) and (orientation:portrait) {
+  header {padding-top:11px}
+  .console {gap:7px 6vw;padding:7px 0 10px}
+  .foot {padding:10px 0 max(11px,env(safe-area-inset-bottom))}
+  .stage {min-height:calc(var(--width) * .53334 + 70px)}
+  .cue {top:calc(100% + 23px)}
+}
+@media(max-height:550px) and (min-aspect-ratio: 11/10) {
+  :root {--width:min(47vw,82svh);--gutter:3.5vw}
+  .museum {min-height:max(358px,100svh)}
+  header {padding-top:9px}
+  h1 {font-size:15px}
+  .english {font-size:7px;margin-top:3px}
+  .mark {width:30px;height:30px}
+  .identity {gap:10px}
+  .demo {height:32px;min-width:75px;font-size:12px;padding:0 12px}
+  .stage {min-height:calc(var(--width) * .53334 + 44px)}
+  .rig {top:calc(46% - 26.666667em)}
+  .well {top:46%}
+  .cue {font-size:11px;top:calc(100% + 18px)}
+  .console {width:93%;grid-template-columns:1fr 1fr 1fr 162px;gap:3vw;padding:4px 0 6px}
+  .control-head {line-height:20px}
+  .control-name,.value,.quiet,.preset {font-size:12px;gap:5px}
+  .control-name .symbol {font-size:14px;margin:0}
+  .control-name svg {width:17px;height:17px}
+  .rail {margin-top:0;height:35px}
+  .rail::after {bottom:0}
+  .actions {gap:2px}
+  .preset {height:26px}
+  .quiet {min-height:30px}
+  .foot {font-size:11px;padding:8px 0}
+  #mode {font-size:10px}
+  .shortcuts {display:none}
+}
+@media(max-height:371px) and (min-aspect-ratio: 11/10) {
+  :root {--width:min(46vw,69svh)}
+  .museum {min-height:100svh}
+  header {padding-top:2px}
+  .console {padding:0 0 3px;gap:2.3vw}
+  .actions::before {left:-1.15vw}
+  .foot {padding:5px 0}
+  .cue {top:calc(100% + 16px)}
+}
+@media(max-width:650px) and (max-height:550px) and (min-aspect-ratio:11/10) {
+  .console {grid-template-columns:1fr 1fr 1fr 148px}
+  .force svg,.symbol {display:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::after,*::before {transition:none!important}
+}
+</style>
+</head>
+<body>
+<main class="museum">
+  <header>
+    <div class="identity">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <defs>
+          <linearGradient id="glass-light" x1="0" y1="0.15" x2="1" y2=".85">
+            <stop stop-color="#d0acff"/><stop offset=".21" stop-color="#9eb5ff"/>
+            <stop offset=".41" stop-color="#8fe5fa"/><stop offset=".58" stop-color="#b5ffdb"/>
+            <stop offset=".76" stop-color="#ffe59d"/><stop offset="1" stop-color="#ff9e91"/>
+          </linearGradient>
+        </defs>
+        <g stroke="url(#glass-light)" transform="rotate(33 24 24)">
+          <ellipse cx="15" cy="24" rx="10.5" ry="19.5"/>
+          <ellipse cx="19.5" cy="24" rx="10.5" ry="21.4"/>
+          <ellipse cx="24" cy="24" rx="10.5" ry="22"/>
+          <ellipse cx="28.5" cy="24" rx="10.5" ry="21.4"/>
+          <ellipse cx="33" cy="24" rx="10.5" ry="19.5"/>
+        </g>
+      </svg>
+      <div><h1>玻璃里的力线</h1><div class="english" lang="en">THE INVISIBLE LOAD</div></div>
+    </div>
+    <nav class="tools" aria-label="展品操作">
+      <button class="demo" id="demo" aria-keyshortcuts="Space" title="加载与卸载（空格）">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path class="play-shape" d="M3 2.5Q3 1.4 4 2L13.1 7.3Q14.3 8 13.1 8.7L4 14Q3 14.6 3 13.5Z"/>
+          <path class="pause-shape" d="M5 2.5v11m6-11v11" stroke-width="2.6"/>
+        </svg>
+        <span id="demo-text">展演</span>
+      </button>
+      <button class="icon" id="info" aria-label="作品说明" title="作品说明" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path d="M12 11v5.2M12 7.8v.1" stroke-width="2"/></svg>
+      </button>
+      <button class="icon" id="full" aria-label="进入全屏" title="全屏（F）" aria-keyshortcuts="F">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="corners" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <figure class="stage" aria-label="光弹性薄板与拉伸夹具">
+    <div class="table"></div><div class="perforation"></div><div class="well"></div><div class="grain"></div>
+    <div class="rig" id="rig">
+      <div class="glass">
+        <canvas id="optics" role="img" aria-label="两片偏振片之间的薄板透射光"></canvas>
+        <div class="surface"></div><div class="facet"></div><div class="gleam"></div>
+        <div class="bore-shade"></div><div class="bore"></div>
+      </div>
+      <div class="grip left" tabindex="0" role="slider" aria-label="左夹具，向左增加载荷" aria-valuemin="0" aria-valuemax="1.5" aria-valuenow="0" aria-describedby="instructions">
+        <div class="arm"><i class="piston"></i><i class="barrel"></i><i class="seal"></i><i class="collar"></i><i class="coupler"></i></div>
+        <i class="back"></i><i class="pad"></i>
+        <div class="jaw">
+          <i class="screw"></i><i class="screw bottom"></i><i class="reeds"></i>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M28 16H4l7-7M4 16l7 7" stroke-width="1.9"/></svg>
+        </div>
+      </div>
+      <div class="grip right" tabindex="0" role="slider" aria-label="右夹具，向右增加载荷" aria-valuemin="0" aria-valuemax="1.5" aria-valuenow="0" aria-describedby="instructions"></div>
+      <div class="cue" aria-hidden="true">
+        <svg viewBox="0 0 38 12"><path d="M37 6H1m5-5L1 6l5 5"/></svg>
+        <span>向外拖动夹具</span>
+        <svg viewBox="0 0 38 12"><path d="M37 6H1m5-5L1 6l5 5"/></svg>
+      </div>
+    </div>
+  </figure>
+
+  <section class="console" aria-label="光学控制">
+    <label class="control force" for="load">
+      <span class="control-head">
+        <span class="control-name">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h7m6 0h7M5.5 8.5 2 12l3.5 3.5m13-7L22 12l-3.5 3.5M12 5v14"/></svg>
+          拉伸载荷
+        </span><span class="value" id="load-value">0.00</span>
+      </span>
+      <span class="rail"><input type="range" id="load" min="0" max="1.5" step=".01" value="0" aria-label="拉伸载荷"></span>
+    </label>
+    <label class="control angle" for="alpha">
+      <span class="control-head">
+        <span class="control-name">
+          <svg class="axis" viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="9.25"/><path class="line" id="alpha-line" d="M.5 12h23"/></svg>
+          偏振片<span class="symbol">α</span>
+        </span><span class="value" id="alpha-value">45°</span>
+      </span>
+      <span class="rail"><input type="range" id="alpha" min="0" max="180" step="1" value="45" aria-label="偏振片角度 α"></span>
+    </label>
+    <label class="control angle" for="gamma">
+      <span class="control-head">
+        <span class="control-name">
+          <svg class="axis" viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="9.25"/><path class="line" id="gamma-line" d="M.5 12h23"/></svg>
+          检偏片<span class="symbol">γ</span>
+        </span><span class="value" id="gamma-value">135°</span>
+      </span>
+      <span class="rail"><input type="range" id="gamma" min="0" max="180" step="1" value="135" aria-label="检偏片角度 γ"></span>
+    </label>
+    <div class="actions">
+      <div class="presets" role="group" aria-label="检偏片相对角度">
+        <button class="preset" id="cross" aria-pressed="true">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16h14M10 16V3"/></svg>正交
+        </button>
+        <button class="preset" id="parallel" aria-pressed="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 16 5-12M11 16l5-12"/></svg>平行
+        </button>
+      </div>
+      <div class="switch-row">
+        <button class="quiet" id="compare" role="switch" aria-checked="false" aria-keyshortcuts="H">
+          <span class="toggle"></span>无孔对照
+        </button>
+        <button class="quiet" id="reset" title="复位（R）" aria-keyshortcuts="R">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.1 9a7 7 0 1 1 1.5 5.4M3 4.4V9h4.6"/></svg>复位
+        </button>
+      </div>
+    </div>
+  </section>
+  <footer class="foot" aria-label="当前状态">
+    <span>Load <b id="read-l">0.00</b></span><i></i>
+    <span>α <b id="read-a">45°</b></span><i></i>
+    <span>γ <b id="read-g">135°</b></span><i></i>
+    <span id="mode">圆孔薄板</span>
+  </footer>
+</main>
+<dialog aria-labelledby="about-title">
+  <button id="close" class="icon close" aria-label="关闭说明" autofocus>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+  </button>
+  <h2 id="about-title">玻璃里的力线</h2>
+  <p id="instructions">向外拉动任一夹具，观察圆孔上、下缘最先分开的色带。暂停展演，保持载荷不变，再打开「无孔对照」，看看哪一部分颜色来自圆孔。</p>
+  <p>两片偏振片之间，受力的薄板把光分成沿两个主应力方向振动的分量。它们穿过薄板后产生相位差，再经检偏片叠加。转动光轴，亮暗与颜色也会变化。</p>
+  <p>这里采用 Kirsch 无限大圆孔板的二维近似，载荷为相对量。夹具位移仅作示意。相位延迟取主应力差的 720 倍（nm），用 610、540、460 nm 三个波长表现颜色。作品未使用有限元，不能用于工程应力分析或材料测量。</p>
+  <p class="shortcuts">空格 展演／暂停　 H 无孔对照　 R 复位　 F 全屏<br>按 Tab 选中夹具，用左右方向键拉伸或卸载。</p>
+  <details>
+    <summary id="check-title">光学自检</summary>
+    <ul id="report"></ul>
+    <p id="render-path"></p>
+  </details>
+</dialog>
+<script type="x-shader/x-fragment" id="fragment">#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 frag;
+uniform float load, alpha, gamma, extension;
+uniform bool hole;
+const float a = 0.39;
+const float TAU = 6.283185307179586;
+const vec3 wavelengths = vec3(610.0,540.0,460.0);
+
+float direction(float y, float x) {
+  if (x == 0.0) return sign(y) * TAU * 0.25;
+  return atan(y,x);
+}
+vec3 srgb(vec3 linear) {
+  return mix(1.055 * pow(linear, vec3(1.0/2.4)) - 0.055,
+             12.92 * linear, lessThanEqual(linear,vec3(0.0031308)));
+}
+void main() {
+  // Undo the small displacement of the jaws. Keep the bore exactly circular.
+  vec2 p = (uv - 0.5) * vec2(4.5 + 2.0 * extension, 2.4);
+  const float core = 0.6;
+  p.x -= sign(p.x) * max(abs(p.x) - core,0.0) * extension / (2.25 - core + extension);
+  float r2 = dot(p,p);
+  if ((hole && r2 < a*a) || abs(p.x)>2.25 || abs(p.y)>1.2) {
+    frag = vec4(0.0);
+    return;
+  }
+
+  float diff = load;
+  float beta = 0.0;
+  if (hole && load > 0.0) {
+    float theta = direction(p.y,p.x);
+    float q = a*a / r2;
+    float c = cos(2.0*theta);
+    float s = sin(2.0*theta);
+    float rr = 0.5*load * ((1.0-q) + (1.0-4.0*q+3.0*q*q)*c);
+    float tt = 0.5*load * ((1.0+q) - (1.0+3.0*q*q)*c);
+    float rt = -0.5*load * (1.0+2.0*q-3.0*q*q)*s;
+    diff = length(vec2(rr-tt,2.0*rt));
+    beta = theta + 0.5 * direction(2.0*rt,rr-tt);
+  }
+
+  vec3 delta = TAU * (720.0 * diff) / wavelengths;
+  float A = cos(gamma-beta) * cos(alpha-beta);
+  float B = sin(gamma-beta) * sin(alpha-beta);
+  vec3 I = clamp(vec3(A*A + B*B) + 2.0*A*B*cos(delta),0.0,1.0);
+  frag = vec4(srgb(I),1.0);
+}
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const PI = Math.PI, RAD = PI/180, A0 = .39, NM = [610,540,460];
+  const {sin, cos, abs, sqrt, atan2} = Math;
+  const limit = (x, hi=1) => Math.max(0,Math.min(hi,x));
+  // A polarization axis has no arrow: send identical floats at 0° and 180°.
+  const axisAngle = degrees => (degrees%180)*RAD;
+  const rig = $('rig'), grips = [...rig.querySelectorAll('.grip')];
+  grips[1].innerHTML = grips[0].innerHTML;
+  const initial = {load:0, alpha:45, gamma:135, hole:true};
+  const state = {...initial};
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Reference equations, also used to build the software renderer's field.
+  function stress(x,y,L,hole=true) {
+    const r2 = x*x + y*y;
+    if (abs(x)>2.25 || abs(y)>1.2 || (hole && r2<A0*A0)) return null;
+    if (!hole || L===0) return {diff:L,beta:0};
+    const t = atan2(y,x), q = A0*A0/r2, c = cos(2*t);
+    const rr = .5*L*((1-q)+(1-4*q+3*q*q)*c);
+    const tt = .5*L*((1+q)-(1+3*q*q)*c);
+    const rt = -.5*L*(1+2*q-3*q*q)*sin(2*t);
+    const diff = sqrt((rr-tt)**2+4*rt*rt);
+    const beta = t+.5*atan2(2*rt,rr-tt);
+    return {diff,beta,rr,tt,rt};
+  }
+  function weights(beta,alpha,gamma) {
+    const A = cos(gamma-beta)*cos(alpha-beta);
+    const B = sin(gamma-beta)*sin(alpha-beta);
+    return [A*A+B*B, 2*A*B];
+  }
+  function intensity(base,amp,delay,nm) {
+    return limit(base + amp*cos(2*PI*delay/nm));
+  }
+  function linearRGB(field,alpha,gamma) {
+    const [base,amp] = weights(field.beta,alpha,gamma);
+    return NM.map(nm => intensity(base,amp,720*field.diff,nm));
+  }
+  function srgb(v) {
+    return v<=.0031308 ? v*12.92 : 1.055*v**(1/2.4)-.055;
+  }
+  function checkOptics() {
+    const checks=[];
+    function verify(name,error,tol=1e-12) {
+      checks.push({name,pass:error<=tol,error,tol});
+    }
+    const zero=stress(.21,.44,0);
+    verify('正交零载荷 · 黑场',Math.max(...linearRGB(zero,45*RAD,135*RAD)));
+    verify('平行零载荷 · 亮场',1-Math.min(...linearRGB(zero,.91,.91)));
+    verify('零载荷 · 马吕斯定律',abs(linearRGB(zero,.39,1.46)[0]-cos(1.46-.39)**2));
+    let err180=0,err90=0,traction=0,uniform=0,scaling=0;
+    for (let i=0;i<96;i++) {
+      const t=2*PI*i/96, L=1.5*(i+1)/96, r=A0+.000001+.75*(i%11)/10;
+      const x=r*cos(t),y=r*sin(t),alpha=i*.31,gamma=i*.027;
+      const f=stress(x,y,L),edge=stress((A0+1e-15)*cos(t),(A0+1e-15)*sin(t),L);
+      traction=Math.max(traction,abs(edge.rr),abs(edge.rt));
+      const solid=stress(x,y,L,false);
+      uniform=Math.max(uniform,abs(solid.beta),abs(solid.diff-L));
+      scaling=Math.max(scaling,abs(f.diff-L*stress(x,y,1).diff));
+      const c=linearRGB(f,alpha,gamma);
+      const a180=linearRGB(f,alpha+PI,gamma),g180=linearRGB(f,alpha,gamma+PI);
+      const cross=linearRGB(f,alpha,alpha+PI/2);
+      NM.forEach((nm,k)=>{
+        err180=Math.max(err180,abs(a180[k]-c[k]),abs(g180[k]-c[k]));
+        const expected=sin(2*(alpha-f.beta))**2*sin(PI*720*f.diff/nm)**2;
+        err90=Math.max(err90,abs(cross[k]-expected));
+      });
+    }
+    verify('任一偏振片转过 180° · 强度不变',err180);
+    verify('正交简式 · 三波长强度',err90);
+    verify('圆孔边界 · 径向与剪切应力为零',traction);
+    verify('孔顶主应力差 · 3L',abs(stress(0,A0,1).diff-3));
+    verify('主应力差随载荷线性变化',scaling);
+    verify('无孔薄板 · 均匀单轴场',uniform);
+    verify('孔内与板外 · 透空', [stress(0,0,1),stress(.38,0,1),stress(2.26,0,1,false),
+      stress(0,1.21,1)].every(p=>p===null) && stress(0,0,1,false)!==null ? 0:1);
+    verify('线性光转 sRGB · 分段函数',Math.max(abs(srgb(.002)-.02584),abs(srgb(.5)-.7353569830524495)));
+    const summary='光学自检　'+checks.filter(c=>c.pass).length+' / '+checks.length+' 通过';
+    $('check-title').textContent=summary;
+    $('report').replaceChildren(...checks.map(c=>{
+      const li=document.createElement('li');
+      li.textContent=(c.pass?'✓　':'×　')+c.name;
+      li.title='最大绝对误差 '+c.error.toExponential(3);
+      return li;
+    }));
+    console.info('玻璃里的力线 / THE INVISIBLE LOAD · '+summary);
+    console.table(checks);
+    return checks;
+  }
+  checkOptics();
+
+  function hardware(canvas) {
+    const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,depth:false,stencil:false,
+      premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'low-power'});
+    if (!gl) return null;
+    function compile(type,source) {
+      const shader=gl.createShader(type);
+      gl.shaderSource(shader,source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+      return shader;
+    }
+    const program=gl.createProgram();
+    gl.attachShader(program,compile(gl.VERTEX_SHADER,'#version 300 es\n'+
+      'out vec2 uv;\nvoid main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(uv*2.-1.,0.,1.);}'));
+    gl.attachShader(program,compile(gl.FRAGMENT_SHADER,$('fragment').textContent));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    gl.disable(gl.DITHER);
+    const loc=Object.fromEntries(['load','alpha','gamma','hole','extension'].map(n=>[n,gl.getUniformLocation(program,n)]));
+    return {
+      name:'WebGL2',
+      resize(w,h) {
+        canvas.width=w; canvas.height=h;
+        gl.viewport(0,0,w,h);
+      },
+      draw(s,extension) {
+        gl.uniform1f(loc.load,s.load);
+        gl.uniform1f(loc.alpha,axisAngle(s.alpha));
+        gl.uniform1f(loc.gamma,axisAngle(s.gamma));
+        gl.uniform1i(loc.hole,s.hole?1:0);
+        gl.uniform1f(loc.extension,extension);
+        gl.drawArrays(gl.TRIANGLES,0,3);
+      }
+    };
+  }
+
+  function software(canvas) {
+    const ctx=canvas.getContext('2d');
+    let width,height,frame,pixels,x;
+    function resize(w) {
+      width=canvas.width=Math.min(540,w);
+      height=canvas.height=Math.round(width*2.4/4.5);
+      frame=ctx.createImageData(width,height);
+      pixels=new Uint32Array(frame.data.buffer);
+      x=new Float64Array(width);
+    }
+    function draw(s,extension) {
+      const a=axisAngle(s.alpha),g=axisAngle(s.gamma);
+      if (!s.hole) {
+        const rgb=linearRGB(stress(0,0,s.load,false),a,g).map(v=>Math.round(255*srgb(v)));
+        ctx.fillStyle='rgb('+rgb.join(',')+')';
+        ctx.fillRect(0,0,width,height);
+        return;
+      }
+      for(let k=0;k<width;k++) {
+        const dx=((k+.5)/width-.5)*(4.5+2*extension);
+        x[k]=dx-Math.sign(dx)*Math.max(abs(dx)-.6,0)*extension/(1.65+extension);
+      }
+      // Opposite points have identical stress and beta modulo pi.
+      // Reuse their four bytes together, without interpolating across the bore.
+      const dst=frame.data,n=width*height;
+      for(let row=0,i=0;row<Math.ceil(height/2);row++) {
+        const y=(.5-(row+.5)/height)*2.4;
+        for(let col=0;col<width && i*2<n;col++,i++) {
+          const f=stress(x[col],y,s.load);
+          if (!f) pixels[i]=0;
+          else {
+            const [b,m]=weights(f.beta,a,g);
+            const D=720*f.diff,j=4*i;
+            dst[j]=255*srgb(intensity(b,m,D,610));
+            dst[j+1]=255*srgb(intensity(b,m,D,540));
+            dst[j+2]=255*srgb(intensity(b,m,D,460));
+            dst[j+3]=255;
+          }
+          pixels[n-1-i]=pixels[i];
+        }
+      }
+      ctx.putImageData(frame,0,0);
+    }
+    return {name:'Canvas2D',resize,draw};
+  }
+
+  let canvas=$('optics'), renderer;
+  let dirtySize=true, request=0, running=false, elapsed=null, last=null, drag=null;
+  function fallback() {
+    // A canvas cannot switch context type after compilation fails or the GPU is lost.
+    const replacement=canvas.cloneNode(false);
+    canvas.replaceWith(replacement);
+    canvas=replacement;
+    renderer=software(canvas);
+    dirtySize=true;
+    schedule();
+  }
+  if (new URLSearchParams(location.search).get('renderer')!=='2d') {
+    try { renderer=hardware(canvas); } catch(error) { console.warn('WebGL2',error); }
+  }
+  if (!renderer) fallback();
+  else canvas.addEventListener('webglcontextlost',fallback,{once:true});
+
+  const ranges=['load','alpha','gamma'];
+  function showValue(key) {
+    const val=state[key], angle=key!=='load';
+    const text=angle?val+'°':val.toFixed(2);
+    const input=$(key);
+    if (+input.value!==val) input.value=val;
+    if ($(key+'-value').textContent!==text) {
+      $(key+'-value').textContent=text;
+      $('read-'+key[0]).textContent=text;
+    }
+    input.setAttribute('aria-valuetext',text);
+    if (angle) {
+      input.parentElement.style.setProperty('--v',val/1.8+'%');
+      $(key+'-line').style.transform='rotate('+(-val)+'deg)';
+    } else {
+      for(const grip of grips) grip.setAttribute('aria-valuenow',text);
+    }
+  }
+  function showControls() {
+    ranges.forEach(showValue);
+    const separation=abs(state.gamma-state.alpha);
+    $('cross').setAttribute('aria-pressed',separation===90);
+    $('parallel').setAttribute('aria-pressed',separation%180===0);
+    $('compare').setAttribute('aria-checked',!state.hole);
+    $('mode').textContent=state.hole?'圆孔薄板':'无孔对照';
+    rig.classList.toggle('solid',!state.hole);
+    $('demo-text').textContent=running?'暂停':elapsed!==null?'继续':'展演';
+    $('demo').classList.toggle('running',running);
+    schedule();
+  }
+  function schedule() {
+    if (!request && !document.hidden) request=requestAnimationFrame(render);
+  }
+  function resize() {dirtySize=true;schedule()}
+  function render(now) {
+    request=0;
+    if (document.hidden) return;
+    if (dirtySize) {
+      const bounds=rig.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,1.75);
+      const width=Math.max(8,Math.round(bounds.width*ratio));
+      const height=Math.max(4,Math.round(bounds.height*ratio));
+      renderer.resize(width,height);
+      $('render-path').textContent='当前渲染　'+renderer.name+' · '+canvas.width+' × '+canvas.height;
+      dirtySize=false;
+    }
+    if (running) {
+      if (last!==null) elapsed+=Math.max(0,now-last)*.001;
+      last=now;
+      if (elapsed>=6 && motion.matches) {
+        running=false;elapsed=last=null;state.load=0;
+        showControls();
+      } else {
+        elapsed%=6;
+        state.load=1.25*sin(PI*elapsed/6)**2;
+        showValue('load');
+      }
+    }
+    const extension=.058*state.load;
+    rig.style.setProperty('--pull',(extension/4.5*100)+'em');
+    rig.classList.toggle('started',running || state.load>0 || drag!==null);
+    renderer.draw(state,extension);
+    if (running) schedule();
+  }
+  function stop(keep=false) {
+    running=false;last=null;
+    if (!keep) elapsed=null;
+  }
+  function play() {
+    if (running) stop(true);
+    else {
+      if (elapsed===null) {
+        elapsed=6/PI*Math.asin(sqrt(limit(state.load/1.25)));
+      }
+      running=true;last=null;
+    }
+    showControls();
+  }
+  function setLoad(v) {
+    stop();
+    state.load=limit(v,1.5);
+    showControls();
+  }
+  function compare() {state.hole=!state.hole;showControls()}
+  function reset() {
+    stop();
+    finishDrag();
+    Object.assign(state,initial);
+    showControls();
+  }
+  $('demo').onclick=play;
+  $('cross').onclick=()=>{state.gamma=state.alpha>=90?state.alpha-90:state.alpha+90;showControls()};
+  $('parallel').onclick=()=>{state.gamma=state.alpha;showControls()};
+  $('compare').onclick=compare;
+  $('reset').onclick=reset;
+  ranges.forEach(key=>$(key).addEventListener('input',e=>{
+    if (key==='load') setLoad(e.target.valueAsNumber);
+    else {state[key]=e.target.valueAsNumber;showControls()}
+  }));
+  function finishDrag() {
+    if (!drag) return;
+    const {grip,pointer}=drag;
+    drag=null;
+    grip.classList.remove('active');
+    if(grip.hasPointerCapture(pointer)) grip.releasePointerCapture(pointer);
+    schedule();
+  }
+  for (const [i,grip] of grips.entries()) {
+    const sign=i?1:-1;
+    grip.addEventListener('pointerdown',e=>{
+      if (e.button!==0 || drag) return;
+      grip.setPointerCapture(e.pointerId);
+      const span=Math.max(44,Math.min(188,innerWidth*.16,e.clientX*.85,(innerWidth-e.clientX)*.85));
+      drag={grip,pointer:e.pointerId,origin:e.clientX,start:state.load,span};
+      grip.classList.add('active');
+      stop(running || elapsed!==null);
+      showControls();
+    });
+    grip.addEventListener('pointermove',e=>{
+      if (!drag || e.pointerId!==drag.pointer) return;
+      const amount=sign*(e.clientX-drag.origin)/drag.span;
+      setLoad(drag.start+amount*1.5);
+    });
+    for (const evt of ['pointerup','pointercancel','lostpointercapture']) {
+      grip.addEventListener(evt,e=>{if(drag && e.pointerId===drag.pointer) finishDrag()});
+    }
+    grip.addEventListener('keydown',e=>{
+      const step=e.shiftKey?.1:.01;
+      const changes={ArrowLeft:-sign*step,ArrowRight:sign*step,ArrowUp:step,ArrowDown:-step,PageUp:.1,PageDown:-.1};
+      if(e.key==='Home') setLoad(0);
+      else if(e.key==='End') setLoad(1.5);
+      else if(Object.hasOwn(changes,e.key)) setLoad(Math.round(100*(state.load+changes[e.key]))/100);
+      else return;
+      e.preventDefault();
+    });
+  }
+
+  const dialog=document.querySelector('dialog');
+  $('info').onclick=()=>{
+    if(running) {stop(true);showControls()}
+    dialog.showModal();
+  };
+  $('close').onclick=()=>dialog.close();
+  dialog.addEventListener('click',e=>{
+    if(e.target!==dialog) return;
+    const r=dialog.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) dialog.close();
+  });
+  $('full').hidden=!document.fullscreenEnabled;
+  $('full').onclick=async()=>{
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { $('full').hidden=true; }
+  };
+  document.addEventListener('fullscreenchange',()=>{
+    const active=!!document.fullscreenElement;
+    $('corners').setAttribute('d',active?'M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6':'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6');
+    $('full').setAttribute('aria-label',active?'退出全屏':'进入全屏');
+    resize();
+  });
+  document.addEventListener('keydown',e=>{
+    if(dialog.open || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    switch(e.key.toLowerCase()) {
+      case ' ': if(e.target.closest('button')) return; play();break;
+      case 'h': compare();break;
+      case 'r': reset();break;
+      case 'f': if(!$('full').hidden) $('full').click();break;
+      default:return;
+    }
+    e.preventDefault();
+  });
+  document.addEventListener('visibilitychange',()=>{
+    last=null;
+    if(document.hidden) {
+      finishDrag();
+      cancelAnimationFrame(request);request=0;
+    } else resize();
+  });
+  motion.addEventListener('change',e=>{
+    if(e.matches && running) {stop(true);showControls()}
+  });
+  new ResizeObserver(resize).observe(rig);
+  window.addEventListener('resize',resize);
+  showControls();
+})();
+</script>
+</body>
+</html>
